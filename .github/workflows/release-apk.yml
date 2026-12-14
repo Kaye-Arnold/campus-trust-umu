@@ -1,0 +1,107 @@
+name: Release Android APK
+
+# Builds a production Android APK, generates a SHA-256 checksum, and publishes
+# a GitHub Release whenever a semantic version tag is pushed, e.g.:
+#
+#   git tag v1.0.0 && git push origin v1.0.0
+#
+on:
+  push:
+    tags:
+      - 'v*'
+
+# Explicit write access for GITHUB_TOKEN so softprops/action-gh-release can
+# create the release and upload assets. Without this the job fails with a
+# 403 "Resource not accessible by integration" error.
+permissions:
+  contents: write
+
+# One release pipeline per tag; never cancel a release that is already running.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build & publish release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Validate semantic version tag
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "::error::Tag '$RELEASE_TAG' is not a semantic version. Expected v1.0.0, v1.2.3 or v1.0.0-beta.1"
+            exit 1
+          fi
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter (stable)
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Show toolchain versions
+        run: |
+          java -version
+          flutter --version
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Static analysis
+        run: flutter analyze
+
+      - name: Run tests
+        run: flutter test
+
+      # Smaller per-ABI APKs for bandwidth-constrained students…
+      - name: Build per-ABI release APKs
+        run: flutter build apk --release --split-per-abi
+
+      # …plus one universal app-release.apk that installs on any device.
+      - name: Build universal release APK
+        run: flutter build apk --release
+
+      - name: Rename APK and generate SHA-256 checksum
+        env:
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: |
+          set -euo pipefail
+          SRC_APK="build/app/outputs/flutter-apk/app-release.apk"
+          if [ ! -f "$SRC_APK" ]; then
+            echo "::error::Universal APK not found at $SRC_APK"
+            exit 1
+          fi
+          cp "$SRC_APK" "CampusTrust-${RELEASE_TAG}.apk"
+          sha256sum "CampusTrust-${RELEASE_TAG}.apk" > "CampusTrust-${RELEASE_TAG}.apk.sha256"
+          echo "Generated checksum:"
+          cat "CampusTrust-${RELEASE_TAG}.apk.sha256"
+          ls -lh CampusTrust-*
+
+      - name: Upload per-ABI APKs as workflow artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampusTrust-per-abi-${{ github.ref_name }}
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            CampusTrust-${{ github.ref_name }}.apk
+            CampusTrust-${{ github.ref_name }}.apk.sha256
