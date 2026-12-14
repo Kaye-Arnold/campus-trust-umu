@@ -1,0 +1,196 @@
+@import "tailwindcss";
+
+/* ───────────────────────────────────────────────────────────────────────
+   Brand tokens — extracted verbatim from the Flutter app
+   Source: campus-trust-umu → lib/theme/app_theme.dart (class AppColors)
+   + typography from GoogleFonts.poppins / AppTheme.dark
+   ─────────────────────────────────────────────────────────────────────── */
+:root {
+  --brand-bg-primary: #0f172a; /* deep midnight — scaffold background */
+  --brand-bg-surface: #1e293b; /* card / bottom-sheet surface */
+  --brand-bg-sheet: #1a120a; /* review sheet surface */
+  --brand-primary: #ff5722; /* vibrant orange */
+  --brand-primary-dark: #e64a19; /* pressed / gradient end */
+  --brand-primary-muted: #3d1a0a; /* orange icon-circle background */
+  --brand-whatsapp: #25d366;
+  --brand-text-primary: #ffffff;
+  --brand-text-secondary: #94a3b8; /* slate-400 */
+  --brand-text-muted: #475569; /* slate-600 */
+  --brand-border: #334155;
+  --brand-featured: #f5a623; /* warm amber (General Fundis illustration) */
+
+  /* Motion tokens — easing table from the `animate` skill (emilkowalski/skills) */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --duration-fast: 150ms;
+  --duration-base: 200ms;
+}
+
+/* Tailwind v4 theme: maps the CSS custom properties onto utility classes
+   (bg-bg-primary, text-ink, border-line, …) */
+@theme inline {
+  --color-bg-primary: var(--brand-bg-primary);
+  --color-bg-surface: var(--brand-bg-surface);
+  --color-bg-sheet: var(--brand-bg-sheet);
+  --color-primary: var(--brand-primary);
+  --color-primary-dark: var(--brand-primary-dark);
+  --color-primary-muted: var(--brand-primary-muted);
+  --color-whatsapp: var(--brand-whatsapp);
+  --color-ink: var(--brand-text-primary);
+  --color-ink-secondary: var(--brand-text-secondary);
+  --color-ink-muted: var(--brand-text-muted);
+  --color-line: var(--brand-border);
+  --color-featured: var(--brand-featured);
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent; /* mobile-native: no gray tap flash */
+    -webkit-text-size-adjust: 100%; /* no font inflation in landscape */
+  }
+
+  body {
+    background-color: var(--brand-bg-primary);
+    color: var(--brand-text-primary);
+    font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+    min-height: 100dvh;
+  }
+
+  /* ui-cheatsheet: tighter tracking on large headings */
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+
+  /* mobile-native baseline: instant taps, no long-press selection on controls */
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+
+  button,
+  [role="button"] {
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--brand-primary);
+    color: #ffffff;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   Page-load choreography — `distinctive-frontend` staggered reveals.
+   Brisk durations (≤250ms per the motion rules), compositor-friendly
+   properties only (opacity + transform), ease-out curve from `animate`.
+   ─────────────────────────────────────────────────────────────────────── */
+@keyframes reveal-up {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes reveal-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.reveal {
+  opacity: 0;
+  animation: reveal-up 250ms var(--ease-out) forwards;
+}
+
+.reveal-1 {
+  animation-delay: 0ms;
+}
+.reveal-2 {
+  animation-delay: 70ms;
+}
+.reveal-3 {
+  animation-delay: 140ms;
+}
+.reveal-4 {
+  animation-delay: 210ms;
+}
+.reveal-5 {
+  animation-delay: 280ms;
+}
+
+/* `animate` skill: reduced motion is fewer & gentler — keep the fade,
+   drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    animation: reveal-fade 200ms ease forwards;
+    transform: none;
+  }
+}
+
+/* ───────────────────────────────────────────────────────────────────────
+   Hero atmosphere — layered radial gradients + grid (distinctive-frontend
+   backgrounds), tinted with the brand orange over midnight.
+   ─────────────────────────────────────────────────────────────────────── */
+.hero-atmosphere {
+  background:
+    radial-gradient(ellipse 90% 55% at 75% -15%, rgba(255, 87, 34, 0.16), transparent 62%),
+    radial-gradient(ellipse 55% 45% at 8% 108%, rgba(61, 26, 10, 0.6), transparent 72%);
+}
+
+.hero-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 44px 44px;
+  -webkit-mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 78%);
+  mask-image: radial-gradient(ellipse 90% 80% at 50% 0%, black 30%, transparent 78%);
+}
+
+/* Release-notes markdown (react-markdown output) */
+.md pre code {
+  background: none;
+  padding: 0;
+  font-size: inherit;
+}
+
+/* Live badge dot — gentle pulse; disabled under reduced motion */
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+.live-dot {
+  animation: live-pulse 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot {
+    animation: none;
+  }
+}
