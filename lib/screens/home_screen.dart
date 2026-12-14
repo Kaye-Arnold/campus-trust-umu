@@ -198,7 +198,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
             // thin divider under header
             const SizedBox(height: 14),
-            Divider(height: 1, color: AppColors.border.withOpacity(0.5)),
+            Divider(height: 1, color: AppColors.border.withValues(alpha: 0.5)),
             const SizedBox(height: 14),
 
             // ── Scrollable body ─────────────────────────────────────────
@@ -426,7 +426,7 @@ class _FeaturedCard extends StatelessWidget {
               width: 108,
               height: 108,
               decoration: BoxDecoration(
-                color: AppColors.featuredIllustration.withOpacity(0.85),
+                color: AppColors.featuredIllustration.withValues(alpha: 0.85),
                 borderRadius: BorderRadius.circular(14),
               ),
               child: const Icon(Icons.construction,
@@ -461,7 +461,7 @@ class _ApplyButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.4),
+              color: AppColors.primary.withValues(alpha: 0.4),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),
@@ -473,7 +473,7 @@ class _ApplyButton extends StatelessWidget {
               width: 36,
               height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.2),
+                color: Colors.white.withValues(alpha: 0.2),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.work_outline,

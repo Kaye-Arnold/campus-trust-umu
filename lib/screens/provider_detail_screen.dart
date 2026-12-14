@@ -44,7 +44,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
       }
     } catch (e) {
       // If it crashes, it will print exactly why to your debug console
-      print('🔥 ERROR LOADING REVIEWS: $e'); 
+      debugPrint('🔥 ERROR LOADING REVIEWS: $e');
     } finally {
       // This ALWAYS runs, guaranteeing the spinner stops
       if (mounted) {
@@ -302,7 +302,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
             // thin divider
             Divider(
                 height: 1,
-                color: AppColors.border.withOpacity(0.4),
+                color: AppColors.border.withValues(alpha: 0.4),
                 indent: 24,
                 endIndent: 24),
 
@@ -335,7 +335,7 @@ class _ProviderDetailScreenState extends State<ProviderDetailScreen> {
 
             Divider(
                 height: 1,
-                color: AppColors.border.withOpacity(0.4),
+                color: AppColors.border.withValues(alpha: 0.4),
                 indent: 24,
                 endIndent: 24),
 
