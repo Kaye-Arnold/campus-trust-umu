@@ -1,111 +1,155 @@
 import type { ReleaseStats } from "@/lib/github";
-import {
-  ChatIcon,
-  MoonIcon,
-  ProfileIcon,
-  SearchIcon,
-  StarIcon,
-  VerifiedIcon,
-} from "./icons";
+import { Icon, type IconName } from "./icons";
 
-const FEATURES = [
+const FEATURES: { icon: IconName; number: string; title: string; description: string }[] = [
   {
-    icon: VerifiedIcon,
+    icon: "shield-check",
+    number: "01",
     title: "Verified providers",
-    body: "Providers show up as Verified in their category — electricians, plumbers, boda riders, peer tutors and general fundis.",
+    description:
+      "Providers show up as Verified in their category — electricians, plumbers, boda riders, peer tutors and general fundis.",
   },
   {
-    icon: SearchIcon,
+    icon: "search",
+    number: "02",
     title: "Forgiving search",
-    body: "Search verified campus services with fuzzy matching that still finds results when you mistype.",
+    description:
+      "Search verified campus services with fuzzy matching that still finds results when you mistype.",
   },
   {
-    icon: StarIcon,
+    icon: "star",
+    number: "03",
     title: "Ratings & reviews",
-    body: "See every provider's average rating and review count — and leave your own review after signing in with Google.",
+    description:
+      "See every provider's average rating and review count — and leave your own review after signing in with Google.",
   },
   {
-    icon: ChatIcon,
+    icon: "message-circle",
+    number: "04",
     title: "WhatsApp direct",
-    body: "Message a provider straight on WhatsApp from their profile. One tap, no copying phone numbers.",
+    description:
+      "Message a provider straight on WhatsApp from their profile. One tap, no copying phone numbers.",
   },
   {
-    icon: ProfileIcon,
+    icon: "user",
+    number: "05",
     title: "Full profiles",
-    body: "Bio, photo, category badge and the complete review history with relative timestamps.",
+    description:
+      "Bio, photo, category badge and the complete review history with relative timestamps.",
   },
   {
-    icon: MoonIcon,
+    icon: "moon",
+    number: "06",
     title: "Built for campus",
-    body: "A dark, portrait-first interface you can browse without an account — sign-in is only asked for when you post a review.",
+    description:
+      "A dark, portrait-first interface you can browse without an account — sign-in is only asked for when you post a review.",
   },
-] as const;
-
-function Stat({
-  label,
-  value,
-}: {
-  label: string;
-  value: string;
-}) {
-  return (
-    <div className="rounded-2xl border border-line bg-bg-surface p-5">
-      <dd className="text-2xl font-extrabold text-primary tabular-nums sm:text-3xl">
-        {value}
-      </dd>
-      <dt className="mt-1.5 text-xs font-semibold tracking-wide text-ink-secondary uppercase">
-        {label}
-      </dt>
-    </div>
-  );
-}
+];
 
 export function Features({ stats }: { stats: ReleaseStats }) {
+  const checksumAvailable = stats.checksumPublished;
+
   return (
-    <section id="features" className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-      <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
-        Core features
-      </p>
-      <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-        What CampusTrust does
-      </h2>
-      <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
-        The same feature set that ships inside the Android app — pulled from
-        the source that builds the APK.
-      </p>
+    <section id="features" className="section-block feature-section">
+      <div className="site-shell">
+        <div className="section-heading-row">
+          <div>
+            <p className="section-kicker">MADE FOR THE UMU COMMUNITY</p>
+            <h2>
+              Find the help you need.
+              <br />
+              <span>Know who you&rsquo;re trusting.</span>
+            </h2>
+          </div>
+          <p className="section-intro">
+            A local service finder that brings service discovery, provider
+            information and community feedback into one simple Android app.
+          </p>
+        </div>
 
-      <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {FEATURES.map(({ icon: Icon, title, body }) => (
-          <article
-            key={title}
-            className="rounded-2xl border border-line bg-bg-surface p-6 transition duration-200 hover:border-primary/50"
-          >
-            <span className="flex h-11 w-11 items-center justify-center rounded-full bg-primary-muted text-primary">
-              <Icon className="h-5 w-5" />
-            </span>
-            <h3 className="mt-4 text-base font-bold">{title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-ink-secondary">
-              {body}
+        <div className="feature-stat-layout">
+          <div className="feature-grid">
+            {FEATURES.map((feature) => (
+              <article className="feature-card" key={feature.number}>
+                <div className="feature-card-top">
+                  <span className="feature-icon">
+                    <Icon name={feature.icon} size={21} />
+                  </span>
+                  <span className="feature-number">{feature.number}</span>
+                </div>
+                <h3>{feature.title}</h3>
+                <p>{feature.description}</p>
+              </article>
+            ))}
+          </div>
+
+          <aside className="stats-card" aria-label="Live release statistics">
+            <div className="stats-card-heading">
+              <div className="stats-icon">
+                <Icon name="package" size={21} />
+              </div>
+              <div>
+                <span>RELEASE TELEMETRY</span>
+                <strong>Live from GitHub</strong>
+              </div>
+            </div>
+
+            <div className="stat-row">
+              <div>
+                <span>Published releases</span>
+                <strong className="tabular-nums">
+                  {stats.releaseCount.toLocaleString("en-GB")}
+                </strong>
+              </div>
+              <span className="stat-symbol" aria-hidden>
+                #
+              </span>
+            </div>
+
+            <div className="stat-row">
+              <div>
+                <span>Latest APK</span>
+                <strong className="tabular-nums">
+                  {stats.latestApkSizeFormatted ?? "Not available"}
+                </strong>
+              </div>
+              <span className="stat-symbol" aria-hidden>
+                ↗
+              </span>
+            </div>
+
+            <div className="stat-row">
+              <div>
+                <span>Total APK downloads</span>
+                <strong className="tabular-nums">
+                  {stats.totalDownloads.toLocaleString("en-GB")}
+                </strong>
+              </div>
+              <span className="stat-symbol" aria-hidden>
+                ↓
+              </span>
+            </div>
+
+            <div className="stat-row stat-row-last">
+              <div>
+                <span>SHA-256 checksum</span>
+                <strong>{checksumAvailable ? "Published" : "Not available"}</strong>
+              </div>
+              <span
+                className={`stat-check ${checksumAvailable ? "is-available" : ""}`}
+                aria-hidden
+              >
+                <Icon name={checksumAvailable ? "check" : "clock"} size={16} />
+              </span>
+            </div>
+
+            <p className="stats-footnote">
+              Download counts and asset details are reported by GitHub Releases
+              and refresh every 30 minutes.
             </p>
-          </article>
-        ))}
+          </aside>
+        </div>
       </div>
-
-      <dl className="mt-14 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <Stat label="Releases" value={stats.releaseCount.toString()} />
-        <Stat
-          label="Latest APK"
-          value={stats.latestApkSizeFormatted ?? "—"}
-        />
-        <Stat
-          label="Total downloads"
-          value={stats.totalDownloads.toLocaleString("en-GB")}
-        />
-        <Stat
-          label="SHA-256 integrity"
-          value={stats.checksumPublished ? "Published ✓" : "—"}
-        />
-      </dl>
     </section>
   );
 }

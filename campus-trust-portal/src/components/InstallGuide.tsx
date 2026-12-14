@@ -1,6 +1,5 @@
-import type { ReleaseEntry } from "@/lib/github";
-import { formatReleaseDate } from "@/lib/github";
-import { DownloadIcon } from "./icons";
+import { formatReleaseDate, type ReleaseEntry } from "@/lib/github";
+import { Icon } from "./icons";
 
 export function InstallGuide({
   current,
@@ -10,21 +9,19 @@ export function InstallGuide({
   fallbackUrl: string;
 }) {
   const apkUrl = current?.apk?.downloadUrl ?? fallbackUrl;
-  const tagName = current?.tagName ?? "v1.0.0";
+  const tagName = current?.tagName ?? "the latest release";
   const size = current?.apk?.sizeFormatted;
-  const apkName = current?.apk?.name ?? `CampusTrust-${tagName}.apk`;
+  const apkName = current?.apk?.name ?? "CampusTrust.apk";
   const checksumName = `${apkName}.sha256`;
 
-  const steps: { title: string; body: React.ReactNode }[] = [
+  const steps: { number: string; title: string; body: React.ReactNode }[] = [
     {
+      number: "01",
       title: "Download the APK",
       body: (
         <>
           Grab{" "}
-          <a
-            href={apkUrl}
-            className="font-semibold text-primary underline underline-offset-2"
-          >
+          <a href={apkUrl} className="inline-link">
             {apkName}
           </a>
           {size && <> ({size})</>} — the universal build that installs on any
@@ -33,7 +30,7 @@ export function InstallGuide({
             href={fallbackUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="font-semibold text-primary underline underline-offset-2"
+            className="inline-link"
           >
             GitHub Releases
           </a>
@@ -42,104 +39,117 @@ export function InstallGuide({
       ),
     },
     {
+      number: "02",
       title: "Allow installs from your browser",
       body: (
         <>
           Android blocks APKs from outside the Play Store by default. Open the
           downloaded file and, when you see{" "}
-          <em className="text-ink">
-            “your phone is not allowed to install unknown apps from this
-            source”
-          </em>
-          , choose <strong className="text-ink">Settings</strong> and enable{" "}
-          <strong className="text-ink">Allow from this source</strong> for your
-          browser or file manager. You can turn it off again after installing.
+          <em>&ldquo;your phone is not allowed to install unknown apps from this source&rdquo;</em>
+          , choose <strong>Settings</strong> and enable{" "}
+          <strong>Allow from this source</strong> for your browser or file
+          manager. You can turn it off again after installing.
         </>
       ),
     },
     {
+      number: "03",
       title: "Install and open",
       body: (
         <>
-          Confirm with <strong className="text-ink">Install</strong>. CampusTrust
-          opens straight to the home screen — no account is needed to browse.
-          Google sign-in is only asked for when you leave a review.
+          Confirm with <strong>Install</strong>. CampusTrust opens straight to
+          the home screen — no account is needed to browse. Google sign-in is
+          only asked for when you leave a review.
           {current && (
             <>
               {" "}
-              You&apos;re installing{" "}
-              <span className="font-semibold text-ink tabular-nums">
-                {tagName}
+              You&rsquo;re installing{" "}
+              <strong className="tabular-nums">{tagName}</strong>, published{" "}
+              <span className="tabular-nums">
+                {formatReleaseDate(current.publishedAt)}
               </span>
-              , published {formatReleaseDate(current.publishedAt)}.
+              .
             </>
           )}
-        </>
-      ),
-    },
-    {
-      title: "Verify the checksum (optional)",
-      body: (
-        <>
-          <p>
-            Every release ships a <code className="text-featured">{".sha256"}</code>{" "}
-            file next to the APK. Compare your download before installing:
-          </p>
-          <code className="mt-3 block overflow-x-auto rounded-xl border border-line bg-bg-primary px-4 py-3 font-mono text-xs text-featured">
-            sha256sum -c {checksumName}
-          </code>
         </>
       ),
     },
   ];
 
   return (
-    <section
-      id="install"
-      className="border-y border-line/60 bg-bg-surface/40"
-    >
-      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
-        <p className="text-xs font-bold tracking-[0.16em] text-primary uppercase">
-          Android install guide
-        </p>
-        <h2 className="mt-3 text-3xl font-extrabold sm:text-4xl">
-          Sideloading in four steps
-        </h2>
-        <p className="mt-3 max-w-[65ch] text-sm leading-relaxed text-ink-secondary sm:text-base">
-          CampusTrust ships as a GitHub-released APK, not a Play Store listing.
-          Here&apos;s how to install it safely.
-        </p>
+    <section id="install" className="section-block install-section">
+      <div className="site-shell install-grid">
+        <div className="install-intro">
+          <p className="section-kicker">GET STARTED</p>
+          <h2>
+            From download
+            <br />
+            to <span>first install.</span>
+          </h2>
+          <p>
+            Install the Android build directly from the project&rsquo;s published
+            GitHub release. Android may ask you to approve the app source before
+            installation.
+          </p>
+          <a href={apkUrl} className="button button-primary button-large">
+            <Icon name="download" size={18} /> Download APK{" "}
+            <Icon name="arrow-up-right" size={16} />
+          </a>
+          <div className="install-note">
+            <Icon name="shield-check" size={18} />
+            <span>
+              Use the official release asset linked from this page. Avoid APK
+              files from unverified mirrors.
+            </span>
+          </div>
+        </div>
 
-        <ol className="mt-10 space-y-5">
-          {steps.map((step, index) => (
-            <li
-              key={step.title}
-              className="flex gap-4 rounded-2xl border border-line bg-bg-surface p-5 sm:p-6"
-            >
-              <span
-                aria-hidden
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-muted text-sm font-bold text-primary tabular-nums"
-              >
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <div className="min-w-0">
-                <h3 className="text-base font-bold">{step.title}</h3>
-                <div className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-                  {step.body}
-                </div>
+        <div className="install-steps">
+          {steps.map((step) => (
+            <article className="install-step" key={step.number}>
+              <span className="step-number">{step.number}</span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.body}</p>
               </div>
-            </li>
+              <Icon name="chevron-right" size={20} className="step-chevron" />
+            </article>
           ))}
-        </ol>
 
-        <a
-          href={apkUrl}
-          className="mt-8 inline-flex min-h-12 items-center gap-2.5 rounded-full bg-primary px-7 text-sm font-bold text-white transition duration-150 hover:bg-primary-dark active:scale-[0.97]"
-        >
-          <DownloadIcon className="h-5 w-5" />
-          Download {tagName}
-          {size && <span className="font-medium text-white/80">{size}</span>}
-        </a>
+          <article className="checksum-guide">
+            <div className="checksum-guide-icon">
+              <Icon name="file-check" size={21} />
+            </div>
+            <div>
+              <h3>Verify the checksum (optional)</h3>
+              <p>
+                Every release ships a <code>.sha256</code> file next to the APK.
+                Compare your download before installing:
+              </p>
+              <code className="checksum-code">sha256sum -c {checksumName}</code>
+              {current?.checksum ? (
+                <a
+                  href={current.checksum.downloadUrl}
+                  className="text-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Download {current.checksum.fileName}{" "}
+                  <Icon name="arrow-up-right" size={14} />
+                </a>
+              ) : (
+                <a
+                  href={fallbackUrl}
+                  className="text-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  Check release assets on GitHub <Icon name="arrow-up-right" size={14} />
+                </a>
+              )}
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   );

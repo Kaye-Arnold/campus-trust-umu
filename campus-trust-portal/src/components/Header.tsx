@@ -1,6 +1,6 @@
 import Image from "next/image";
 import { FALLBACK_URL, type ReleaseEntry } from "@/lib/github";
-import { DownloadIcon } from "./icons";
+import { Icon } from "./icons";
 
 const NAV_LINKS = [
   { href: "#features", label: "Features" },
@@ -9,48 +9,41 @@ const NAV_LINKS = [
 ] as const;
 
 export function Header({ current }: { current: ReleaseEntry | null }) {
-  const downloadUrl = current?.apk?.downloadUrl ?? FALLBACK_URL;
+  const downloadHref = current?.apk?.downloadUrl ?? FALLBACK_URL;
 
   return (
-    <header className="sticky top-0 z-50 border-b border-line/70 bg-bg-primary/85 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-5 sm:px-8">
-        <a href="#top" className="flex items-center gap-2.5 rounded-lg">
-          <Image
-            src="/app-icon.png"
-            alt=""
-            width={36}
-            height={36}
-            className="rounded-[10px]"
-          />
-          <span className="text-[17px] font-bold tracking-tight">
-            CampusTrust
-          </span>
-          <span className="hidden rounded-full border border-line px-2 py-0.5 text-[10px] font-semibold tracking-wide text-ink-secondary lg:inline">
-            UMU NKOZI
+    <header className="site-header">
+      <div className="site-shell header-inner">
+        <a href="#top" aria-label="CampusTrust home" className="brand-link">
+          <span className="brand-lockup">
+            <span className="brand-icon-wrap">
+              <Image
+                src="/app-icon.png"
+                alt="CampusTrust app icon"
+                width={46}
+                height={46}
+                priority
+                className="brand-icon"
+              />
+            </span>
+            <span className="brand-wordmark">
+              <span>CampusTrust</span>
+              <small>UMU Nkozi</small>
+            </span>
           </span>
         </a>
 
-        <nav
-          aria-label="Page sections"
-          className="hidden items-center gap-1 sm:flex"
-        >
+        <nav aria-label="Main navigation" className="main-nav">
           {NAV_LINKS.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-ink-secondary transition-colors duration-150 hover:text-ink"
-            >
+            <a key={link.href} href={link.href} className="nav-link">
               {link.label}
             </a>
           ))}
         </nav>
 
-        <a
-          href={downloadUrl}
-          className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-4 text-sm font-bold text-white transition duration-150 hover:bg-primary-dark active:scale-[0.97] sm:px-5"
-        >
-          <DownloadIcon className="h-4 w-4" />
-          <span>Get APK</span>
+        <a className="button button-small button-primary header-download" href={downloadHref}>
+          <Icon name="download" size={17} />
+          <span>{current?.apk ? "Download APK" : "View releases"}</span>
         </a>
       </div>
     </header>
