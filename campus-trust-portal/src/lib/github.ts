@@ -8,7 +8,7 @@
  * - Drafts are filtered out; the newest stable release is the primary
  *   release, falling back to the newest prerelease when no stable exists.
  * - Extracts `.apk` asset metadata and the SHA-256 checksum (from the
- *   release body or the `.sha256` asset contents).
+ *   API asset digest, the release body, or the `.sha256` asset contents).
  * - Never throws: 0 releases, 404s, rate limits and network errors all fall
  *   back to the public GitHub Releases page.
  */
@@ -82,6 +82,8 @@ interface GhAsset {
   size: number;
   download_count: number;
   updated_at: string;
+  /** GitHub-computed hash of the asset bytes, e.g. "sha256:<hex>". */
+  digest?: string | null;
 }
 
 interface GhRelease {
@@ -162,10 +164,21 @@ async function readChecksumFile(url: string): Promise<string | null> {
 }
 
 function parseRelease(raw: GhRelease): ReleaseEntry {
-  const apk = pickApkAsset(raw.assets ?? []);
-  const checksum = pickChecksumAsset(raw.assets ?? []);
+  const rawAssets = raw.assets ?? [];
+  const apk = pickApkAsset(rawAssets);
+  const checksum = pickChecksumAsset(rawAssets);
   const body = raw.body ?? "";
   const publishedAt = raw.published_at ?? new Date(0).toISOString();
+
+  // Cheapest + most authoritative checksum source first: GitHub's digest of
+  // the APK asset itself (hash of the exact bytes a user downloads).
+  const apkDigest = rawAssets
+    .find((a) => /\.apk$/i.test(a.name))
+    ?.digest?.replace(/^sha256:/i, "")
+    .toLowerCase();
+  if (checksum && apkDigest && SHA256_RE.test(apkDigest)) {
+    checksum.sha256 = apkDigest;
+  }
 
   return {
     id: raw.id,
@@ -241,10 +254,11 @@ export async function getPortalData(): Promise<PortalData> {
       releases.find((r) => r.prerelease) ??
       null;
 
-    // Resolve checksum values: release body first, then the .sha256 asset.
+    // Resolve remaining checksums: APK asset digest (set in parseRelease)
+    // → release body → the .sha256 asset contents.
     await Promise.all(
       releases.map(async (release) => {
-        if (!release.checksum) return;
+        if (!release.checksum || release.checksum.sha256) return;
         const fromBody = SHA256_RE.exec(release.body);
         release.checksum.sha256 = fromBody
           ? fromBody[0].toLowerCase()

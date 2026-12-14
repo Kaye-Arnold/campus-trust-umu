@@ -9,6 +9,13 @@ export const metadata: Metadata = {
   description:
     "CampusTrust — Trust-Based Local Service Finder for UMU Nkozi. Download the latest Android APK and browse the full release history.",
   applicationName: "CampusTrust",
+  openGraph: {
+    title: "CampusTrust | Official Android Downloads",
+    description:
+      "Official Android APK downloads and release history for CampusTrust UMU Nkozi.",
+    type: "website",
+    siteName: "CampusTrust",
+  },
 };
 
 export const viewport: Viewport = {
