@@ -68,16 +68,16 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
       return;
     }
     final user = context.read<AuthProvider>().user;
-if (user == null) {
-  print('🚨 SILENT FAILURE CAUGHT: AuthProvider user is null!');
-  ScaffoldMessenger.of(context).showSnackBar(
-    const SnackBar(
-      content: Text('Finalizing sign-in... Please tap Submit again.'),
-      backgroundColor: Colors.orange,
-    ),
-  );
-  return;
-}
+    if (user == null) {
+      debugPrint('🚨 SILENT FAILURE CAUGHT: AuthProvider user is null!');
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Finalizing sign-in... Please tap Submit again.'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
 
     setState(() => _submitting = true);
     try {
@@ -137,7 +137,7 @@ if (user == null) {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.textMuted.withOpacity(0.4),
+                  color: AppColors.textMuted.withValues(alpha: 0.4),
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -201,7 +201,7 @@ if (user == null) {
                                 size: 48,
                                 color: filled
                                     ? AppColors.primary
-                                    : AppColors.textMuted.withOpacity(0.5),
+                                    : AppColors.textMuted.withValues(alpha: 0.5),
                               ),
                             ),
                           );
@@ -331,7 +331,7 @@ class _GoogleSignInButton extends StatelessWidget {
           borderRadius: BorderRadius.circular(50),
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withOpacity(0.4),
+              color: AppColors.primary.withValues(alpha: 0.4),
               blurRadius: 18,
               offset: const Offset(0, 6),
             ),

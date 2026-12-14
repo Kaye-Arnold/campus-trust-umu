@@ -1,4 +1,5 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:flutter/foundation.dart';
 import '../models/provider_model.dart';
 import '../models/review_model.dart';
 
@@ -41,7 +42,7 @@ class FirestoreService {
       // 3. Map the documents back to your ProviderModel
       return snap.docs.map(ProviderModel.fromDoc).toList();
     } catch (e) {
-      print('Search error: $e');
+      debugPrint('Search error: $e');
       return [];
     }
   }
