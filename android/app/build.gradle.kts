@@ -26,16 +26,6 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
-
-        // Ship only arm64-v8a. The universal APK previously bundled three ABI
-        // slices (arm64-v8a, armeabi-v7a, x86_64), tripling the native
-        // payload (libflutter.so + libapp.so each). arm64-v8a covers
-        // virtually every Android device sold since ~2017; x86_64 is
-        // emulator-only and armeabi-v7a only ancient 32-bit handsets.
-        // Cuts the release APK to roughly a third of its previous size.
-        ndk {
-            abiFilters += listOf("arm64-v8a")
-        }
     }
 
     // Compress native libraries and dex inside the APK. Modern AGP stores
@@ -46,6 +36,36 @@ android {
     packaging {
         jniLibs {
             useLegacyPackaging = true
+
+            // Publish an arm64-only APK: strip the other ABI slices
+            // (libflutter.so + libapp.so each — the only native payload
+            // this app has) at packaging time, cutting the download to
+            // roughly a third. arm64-v8a covers virtually every Android
+            // device sold since ~2017; x86_64 is emulator-only and
+            // armeabi-v7a only ancient 32-bit handsets.
+            //
+            // Two constraints force this mechanism instead of the usual
+            // `ndk.abiFilters`:
+            //   1. The read-only release workflow runs
+            //      `flutter build apk --split-per-abi`, and AGP hard-fails
+            //      when ndk.abiFilters overlaps the splits it configures
+            //      ("Conflicting configuration ... cannot be present when
+            //      splits abi filters are set"). The guard skips the
+            //      excludes for that invocation so its per-ABI artifacts
+            //      stay whole for all three ABIs.
+            //   2. On current Flutter stable the Gradle plugin overwrites
+            //      ndk.abiFilters with its own three-ABI list anyway, so
+            //      excludes are the only thing that reliably shrinks the
+            //      universal APK that the release actually publishes.
+            // Side effect: debug builds on non-arm64 emulators have no
+            // native libs — develop on arm64 devices/emulators.
+            if (!project.hasProperty("split-per-abi")) {
+                excludes += listOf(
+                    "lib/armeabi-v7a/**",
+                    "lib/x86/**",
+                    "lib/x86_64/**"
+                )
+            }
         }
         dex {
             useLegacyPackaging = true
