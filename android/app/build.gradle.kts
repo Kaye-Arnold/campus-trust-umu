@@ -52,11 +52,29 @@ android {
         }
     }
 
+    signingConfigs {
+        create("release") {
+            // Fixed, committed keystore. CI runners are ephemeral, so the
+            // previous setup (release → auto-generated debug key) produced a
+            // NEW random certificate on every run and Android refused updates
+            // over it (INSTALL_FAILED_UPDATE_INCOMPATIBLE). This keystore is
+            // committed on purpose: it is an open-source sideload continuity
+            // key, not a Play Store upload key. Every release from v1.0.1 on
+            // signs with it, so they install as normal in-place updates.
+            // Certificate SHA-1 (register in Firebase / Google Cloud Console
+            // for Google Sign-In):
+            // 23:9E:49:A6:F1:00:7F:8D:2F:D7:0D:CB:57:EF:95:12:F2:FB:E5:4E
+            storeFile = file("campus-trust.keystore")
+            storeType = "PKCS12"
+            storePassword = "android"
+            keyAlias = "campustrust"
+            keyPassword = "android"
+        }
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("release")
         }
     }
 }
