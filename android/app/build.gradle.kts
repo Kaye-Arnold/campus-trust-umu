@@ -26,6 +26,30 @@ android {
         targetSdk = flutter.targetSdkVersion
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+
+        // Ship only arm64-v8a. The universal APK previously bundled three ABI
+        // slices (arm64-v8a, armeabi-v7a, x86_64), tripling the native
+        // payload (libflutter.so + libapp.so each). arm64-v8a covers
+        // virtually every Android device sold since ~2017; x86_64 is
+        // emulator-only and armeabi-v7a only ancient 32-bit handsets.
+        // Cuts the release APK to roughly a third of its previous size.
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+    }
+
+    // Compress native libraries and dex inside the APK. Modern AGP stores
+    // .so files uncompressed (page-aligned for direct mmap), which inflates
+    // the raw APK file — good for Play Store delivery, wasteful for direct
+    // sideload downloads from GitHub Releases. Legacy packaging keeps the
+    // download small; the installer extracts the libraries on device.
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+        dex {
+            useLegacyPackaging = true
+        }
     }
 
     buildTypes {
