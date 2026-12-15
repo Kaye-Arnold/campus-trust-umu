@@ -12,3 +12,8 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
+# Exception: CampusTrust's fixed release keystore is tracked ON PURPOSE.
+# It signs every CI release with the same certificate so updates install in
+# place (signingConfigs.release in app/build.gradle.kts). Open-source
+# sideload continuity key — not a Play Store upload key.
+!app/campus-trust.keystore
