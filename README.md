@@ -2,7 +2,7 @@
 
 <div align="center">
 
-<img src="./docs/assets/banner.svg" alt="CampusTrust: find campus services you can trust. An Android app for the Uganda Martyrs University community." width="100%" />
+<img src="./docs/assets/banner.png" alt="CampusTrust: find campus services you can trust. An Android app for the Uganda Martyrs University community." width="100%" />
 
 <br /><br />
 
@@ -50,7 +50,7 @@ Finding a plumber or a boda rider near campus usually means asking around. Campu
 ## How It Works
 
 <div align="center">
-<img src="./docs/assets/how-it-works.svg" alt="Find, check, contact, review" width="100%" />
+<img src="./docs/assets/how-it-works.gif" alt="Find, check, contact, review" width="100%" />
 </div>
 
 Service providers can ask to be listed through the [application form](https://tally.so/r/5B2K8v).
