@@ -12,9 +12,9 @@ const FEATURES: { icon: IconName; number: string; title: string; description: st
   {
     icon: "search",
     number: "02",
-    title: "Forgiving search",
+    title: "Search as you type",
     description:
-      "Search verified campus services with fuzzy matching that still finds results when you mistype.",
+      "Start typing any word to match providers — \"plum\" finds Plumbers, \"tut\" finds Peer Tutors — with results as you go.",
   },
   {
     icon: "star",
