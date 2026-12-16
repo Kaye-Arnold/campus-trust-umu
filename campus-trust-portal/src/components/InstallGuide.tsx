@@ -24,8 +24,8 @@ export function InstallGuide({
           <a href={apkUrl} className="inline-link">
             {apkName}
           </a>
-          {size && <> ({size})</>} — the universal build that installs on any
-          Android device. The same file lives on{" "}
+          {size && <> ({size})</>} — one APK for both32-bit and 64-bit
+          Android phones. The same file lives on{" "}
           <a
             href={fallbackUrl}
             target="_blank"

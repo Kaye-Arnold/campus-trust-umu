@@ -37,12 +37,14 @@ android {
         jniLibs {
             useLegacyPackaging = true
 
-            // Publish an arm64-only APK: strip the other ABI slices
-            // (libflutter.so + libapp.so each — the only native payload
-            // this app has) at packaging time, cutting the download to
-            // roughly a third. arm64-v8a covers virtually every Android
-            // device sold since ~2017; x86_64 is emulator-only and
-            // armeabi-v7a only ancient 32-bit handsets.
+            // Publish an ARM-only APK: keep arm64-v8a AND armeabi-v7a —
+            // budget devices in the target audience (e.g. the Tecno Pop 7,
+            // Android Go builds) are 32-bit-only, and an arm64-only APK
+            // fails to install there with INSTALL_FAILED_NO_MATCHING_ABIS
+            // ("App not installed as the app isn't compatible with your
+            // phone"). Strip only the x86/x86_64 emulator slices (the
+            // native payload this app has is libflutter.so + libapp.so),
+            // cutting the download to roughly a third of the all-ABI build.
             //
             // Two constraints force this mechanism instead of the usual
             // `ndk.abiFilters`:
@@ -57,11 +59,10 @@ android {
             //      ndk.abiFilters with its own three-ABI list anyway, so
             //      excludes are the only thing that reliably shrinks the
             //      universal APK that the release actually publishes.
-            // Side effect: debug builds on non-arm64 emulators have no
-            // native libs — develop on arm64 devices/emulators.
+            // Side effect: x86/x86_64 emulators have no native libs in
+            // any build — develop on ARM devices/emulators.
             if (!project.hasProperty("split-per-abi")) {
                 excludes += listOf(
-                    "lib/armeabi-v7a/**",
                     "lib/x86/**",
                     "lib/x86_64/**"
                 )
