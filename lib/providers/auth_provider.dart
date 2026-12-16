@@ -30,8 +30,24 @@ class AuthProvider extends ChangeNotifier {
       _loading = false;
       notifyListeners();
       return result != null;
+    } on SignInCancelledException {
+      // Account picker dismissed — not an error; _error stays null so the
+      // UI can stay silent instead of showing a fake failure.
+      _loading = false;
+      notifyListeners();
+      return false;
+    } on ProfileSaveException catch (e) {
+      // Google sign-in succeeded; Firestore profile write failed.
+      _error = 'profile-save: $e';
+      debugPrint('Profile save after sign-in failed: $e');
+      _loading = false;
+      notifyListeners();
+      return false;
     } catch (e) {
-      _error   = e.toString();
+      // Google Sign-In itself failed (e.g. signing fingerprint not
+      // registered in the Firebase console → PlatformException 10).
+      _error = e.toString();
+      debugPrint('Google sign-in failed: $e');
       _loading = false;
       notifyListeners();
       return false;

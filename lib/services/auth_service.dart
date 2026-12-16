@@ -3,6 +3,22 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../models/user_model.dart';
 
+/// Thrown when the Google account picker is dismissed without choosing an
+/// account. This is a user cancel, not a failure — the UI stays silent.
+class SignInCancelledException implements Exception {
+  const SignInCancelledException();
+}
+
+/// Thrown when Google sign-in itself succeeded but writing the user's
+/// profile document to Firestore failed (e.g. rules not deployed).
+/// Distinguishes a Firestore problem from a Google Sign-In problem.
+class ProfileSaveException implements Exception {
+  ProfileSaveException(this.cause);
+  final Object cause;
+  @override
+  String toString() => cause.toString();
+}
+
 class AuthService {
   final FirebaseAuth _auth = FirebaseAuth.instance;
   final GoogleSignIn _googleSignIn = GoogleSignIn();
@@ -15,7 +31,7 @@ class AuthService {
   Future<UserModel?> signInWithGoogle() async {
     // Open the Google account picker
     final GoogleSignInAccount? googleUser = await _googleSignIn.signIn();
-    if (googleUser == null) return null; // user cancelled
+    if (googleUser == null) throw const SignInCancelledException();
 
     final GoogleSignInAuthentication googleAuth =
         await googleUser.authentication;
@@ -36,11 +52,17 @@ class AuthService {
       email: user.email ?? '',
     );
 
-    // Merge so existing data is never overwritten on repeat sign-ins
-    await _db
-        .collection('users')
-        .doc(user.uid)
-        .set(model.toMap(), SetOptions(merge: true));
+    // Merge so existing data is never overwritten on repeat sign-ins.
+    // Isolated so a Firestore rules failure is reported as a profile-save
+    // error, not as a sign-in failure (the Google sign-in already worked).
+    try {
+      await _db
+          .collection('users')
+          .doc(user.uid)
+          .set(model.toMap(), SetOptions(merge: true));
+    } catch (e) {
+      throw ProfileSaveException(e);
+    }
 
     return model;
   }

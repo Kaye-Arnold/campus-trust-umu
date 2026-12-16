@@ -5,7 +5,7 @@ import 'package:provider/provider.dart';
 
 import 'firebase_options.dart';
 import 'providers/auth_provider.dart';
-import 'screens/home_screen.dart';
+import 'screens/splash_screen.dart';
 import 'theme/app_theme.dart';
 
 Future<void> main() async {
@@ -45,9 +45,9 @@ class CampusTrustApp extends StatelessWidget {
         title: 'CampusTrust',
         debugShowCheckedModeBanner: false,
         theme: AppTheme.dark,
-        // Home is always HomeScreen — no auth routing needed.
-        // Auth is handled lazily inside the Review bottom sheet only.
-        home: const HomeScreen(),
+        // Splash first (README design), then HomeScreen — no auth routing
+        // needed. Auth is handled lazily inside the Review bottom sheet only.
+        home: const SplashScreen(),
       ),
     );
   }

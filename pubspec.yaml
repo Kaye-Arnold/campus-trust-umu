@@ -32,6 +32,9 @@ dev_dependencies:
 flutter:
   uses-material-design: true
 
+  assets:
+    - assets/icons/
+
   # --- APP ICON CONFIGURATION ---
 flutter_launcher_icons:
   android: "launcher_icon"
@@ -40,9 +43,13 @@ flutter_launcher_icons:
   min_sdk_android: 21
 
 # --- SPLASH SCREEN CONFIGURATION ---
+# Artwork derived from the README's splash design (docs/assets/frame-splash.png):
+# splash_art = the full screen design (logo, wordmark, tagline, UMU Nkozi) used
+# for pre-Android-12 launch screens and the in-app splash; splash_mark = the
+# logo mark alone for the Android 12+ system splash icon (circle-masked).
 flutter_native_splash:
   color: "#0F172A"
-  image: "assets/icons/splash_logo.png"   # Added /icons/ here!
+  image: "assets/icons/splash_art.png"
   android_12:
-    image: "assets/icons/splash_logo.png" # Added /icons/ here!
+    image: "assets/icons/splash_mark.png"
     icon_background_color: "#0F172A"

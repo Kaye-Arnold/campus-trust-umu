@@ -47,9 +47,20 @@ class _ReviewBottomSheetState extends State<ReviewBottomSheet> {
     if (!mounted) return;
     
     if (!ok) {
+      final detail = auth.error;
+      if (detail == null) {
+        // User dismissed the Google account picker — stay silent.
+        return;
+      }
+      final isProfileSave = detail.startsWith('profile-save:');
+      final message = isProfileSave
+          ? 'Signed in, but your profile could not be saved. Please try again.\n'
+              '${detail.substring('profile-save: '.length)}'
+          : 'Sign-in failed. Please try again.\n$detail';
+      debugPrint('Review sign-in failed: $detail');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Sign-in failed. Please try again.'),
+        SnackBar(
+          content: Text(message),
           backgroundColor: Colors.red,
         ),
       );
