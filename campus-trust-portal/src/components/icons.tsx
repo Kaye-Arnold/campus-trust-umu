@@ -26,7 +26,9 @@ export type IconName =
   | "clock"
   | "star"
   | "user"
-  | "moon";
+  | "moon"
+  | "menu"
+  | "x";
 
 const paths: Record<IconName, string[]> = {
   download: ["M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4", "m7 10 5 5 5-5", "M12 15V3"],
@@ -74,6 +76,8 @@ const paths: Record<IconName, string[]> = {
   star: ["m12 3.5 2.6 5.3 5.8.8-4.2 4.1 1 5.8L12 16.8l-5.2 2.7 1-5.8-4.2-4.1 5.8-.8Z"],
   user: ["M16 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z", "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"],
   moon: ["M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"],
+  menu: ["M4 6h16", "M4 12h16", "M4 18h16"],
+  x: ["M18 6 6 18", "m6 6 12 12"],
 };
 
 export function Icon({

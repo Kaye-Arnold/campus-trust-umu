@@ -111,6 +111,9 @@ a {
   display: inline-flex;
   min-height: 48px;
   align-items: center;
+  /* Absorbs the header's free space so the nav cluster (links, download,
+     toggle) stays right-aligned even when the nav itself is collapsed. */
+  margin-right: auto;
 }
 .brand-lockup {
   display: inline-flex;
@@ -154,7 +157,9 @@ a {
   display: flex;
   align-items: center;
   gap: 34px;
-  margin-left: auto;
+}
+.main-nav.is-closed {
+  display: none;
 }
 .nav-link {
   display: inline-flex;
@@ -164,6 +169,23 @@ a {
   font-size: 12px;
   font-weight: 600;
   transition: color 180ms var(--ease-ui);
+}
+.nav-toggle {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 14px;
+  background: var(--ct-primary-muted);
+  color: var(--ct-text-secondary);
+  cursor: pointer;
+  transition:
+    color 180ms var(--ease-ui),
+    border-color 180ms var(--ease-ui),
+    background-color 180ms var(--ease-ui);
 }
 .button {
   display: inline-flex;
@@ -1349,6 +1371,10 @@ a {
   .nav-link:hover {
     color: #fff;
   }
+  .nav-toggle:hover {
+    border-color: rgba(255, 87, 34, 0.45);
+    color: #fff;
+  }
   .button-primary:hover {
     background: var(--ct-primary-dark);
     transform: translateY(-1px);
@@ -1411,7 +1437,33 @@ a {
     font-size: 13px;
   }
   .main-nav {
-    gap: 13px;
+    /* Collapsible: on narrow screens the links live behind the toggle
+       and drop down as a panel when expanded (.is-open below). */
+    display: none;
+  }
+  .main-nav.is-open {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    margin-left: 0;
+    padding: 6px max(18px, calc((100% - 560px) / 2)) 10px;
+    border-bottom: 1px solid rgba(51, 65, 85, 0.72);
+    background: rgba(15, 23, 42, 0.97);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+  .main-nav.is-open .nav-link {
+    min-height: 48px;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+  .main-nav.is-open .nav-link:last-child {
+    border-bottom: 0;
   }
   .nav-link {
     font-size: 10px;
