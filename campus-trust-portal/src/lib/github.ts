@@ -15,12 +15,9 @@
 
 import { cacheLife } from "next/cache";
 
-const OWNER = process.env.NEXT_PUBLIC_GITHUB_OWNER ?? "Kaye-Arnold";
-const REPO = process.env.NEXT_PUBLIC_GITHUB_REPO ?? "campus-trust-umu";
+import { FALLBACK_URL, ISSUES_URL, OWNER, REPO, REPO_URL } from "./site";
 
-export const REPO_URL = `https://github.com/${OWNER}/${REPO}`;
-export const ISSUES_URL = `${REPO_URL}/issues`;
-export const FALLBACK_URL = `${REPO_URL}/releases`;
+export { FALLBACK_URL, ISSUES_URL, REPO_URL };
 
 const API_RELEASES_URL = `https://api.github.com/repos/${OWNER}/${REPO}/releases?per_page=30`;
 const REVALIDATE_SECONDS = 1800; // ISR: 30 minutes
