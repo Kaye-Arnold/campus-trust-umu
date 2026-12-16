@@ -10,12 +10,32 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Providers — public read; only rating fields updatable by auth users
+    // Providers — public read; only rating fields updatable by auth users,
+    // and only in the exact shape the app's submit-review transaction
+    // produces, so a hostile client cannot set arbitrary values:
+    //   - only ratingAverage + ratingCount may change
+    //   - ratingCount must increase by exactly 1
+    //   - ratingAverage must stay inside the band a single 1–5★ review can
+    //     produce from the previous state (±0.06 covers the app's
+    //     round-to-one-decimal write)
+    // Anything larger (e.g. ratingCount = 99999 or ratingAverage = 5.0 out of
+    // nowhere) is rejected. Remaining gap: a user may still post repeat
+    // reviews (rules cannot query for prior reviews); fixing that needs a
+    // deterministic review document ID in the app.
     match /providers/{providerId} {
       allow read: if true;
       allow update: if request.auth != null
         && request.resource.data.diff(resource.data).affectedKeys()
-           .hasOnly(['ratingAverage', 'ratingCount']);
+           .hasOnly(['ratingAverage', 'ratingCount'])
+        && request.resource.data.ratingCount is int
+        && request.resource.data.ratingCount == resource.data.ratingCount + 1
+        && request.resource.data.ratingAverage is number
+        && request.resource.data.ratingAverage >=
+           (((resource.data.ratingAverage * resource.data.ratingCount) + 1.0)
+            / (resource.data.ratingCount + 1)) - 0.06
+        && request.resource.data.ratingAverage <=
+           (((resource.data.ratingAverage * resource.data.ratingCount) + 5.0)
+            / (resource.data.ratingCount + 1)) + 0.06;
       allow create, delete: if false;
     }
 
